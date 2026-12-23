@@ -1,45 +1,67 @@
-# VisionAgent - Real-Time Browser-Based AI Vision System
+# Object Recognition Camera
 
-A modular, real-time client-edge computer vision pipeline capturing live camera frames and routing them to cloud inference models.
+Takes a camera picture and lists what a vision model sees in it.
 
-# Overview
-Building real-time computer vision applications in the browser often introduces massive latency due to raw frame sizes and slow API serialization. `VisionAgent` establishes a lightweight, local-first capture architecture. It interfaces with the client's webcam using HTML5 canvas streams, packages frames efficiently, and exposes them to cloud-hosted vision-language models (like LLaVA or Claude Vision via Groq/API endpoints). This framework provides a scalable foundation for client-side visual telemetry and real-time object classification.
+<!-- demo:start -->
+[![Watch the demo of Object Recognition Camera](https://sreechakra180.github.io/project-videos/cv-integrated-bot/thumb.jpg)](https://sreechakra180.github.io/project-videos/cv-integrated-bot/)
 
-# Core Engineering Highlights
-* **Low-Latency Camera Hook**: Implements a React hook (`useCamera`) that hooks into browser media streams, rendering to canvas with optimized frame intervals.
-* **Vision Service API**: Configures a service wrapper (`visionService`) that serializes frame data and pipelines it to vision model APIs.
-* **Real-Time Telemetry Panels**: Features a results renderer (`ResultsPanel`) displaying model predictions, token metrics, and execution latency.
-* **Strict Type Safety**: Outlines data contracts (`types/vision.ts`) defining video feeds, inference responses, and bounding box states.
+**[Watch the video](https://sreechakra180.github.io/project-videos/cv-integrated-bot/)** (2:54, AI voice) · **[MP4 file](https://sreechakra180.github.io/project-videos/cv-integrated-bot/video.mp4)** · [Architecture](./ARCHITECTURE.md) · [Narration script](./DEMO_SCRIPT.md)
 
-# What Makes This Project Different
-`VisionAgent` is designed to run completely asynchronously. The client-side hook captures camera inputs without blocking the main browser thread, and frames are dispatched in a non-blocking queue. The codebase is pre-configured with modular services, allowing developer-level configuration of models, API keys, and frame capture rates.
+**Status:** Demo mode - live tested without keys
+<!-- demo:end -->
 
-# System Architecture
+## The problem
+
+Trying out image recognition usually means installing heavy tools. Here a browser and a camera are enough.
+
+## What it does
+
+- Live camera view in the browser
+- One-click capture
+- Object list with confidence
+- Local measurements when no key is set
+- Clear message when the camera is blocked
+
+## How it works
+
 ```mermaid
-graph TD
-    UserCam[Webcam Media Stream] --> |Raw Frames| useCamera[useCamera Hook]
-    useCamera --> |Render & Sample| Canvas[HTML5 Canvas]
-    Canvas --> |Base64 Payload| visionService[visionService API]
-    visionService --> |HTTP POST| VisionAPI[Vision LLM API]
-    VisionAPI --> |Structured JSON Response| visionService
-    visionService --> |State Update| ResultsPanel[Results Panel UI]
+flowchart LR
+    n00["Camera<br/>useCamera hook"]
+    n10["Captured frame<br/>Canvas"]
+    n20["Cloud function<br/>Live mode"]
+    n21["Local measurement<br/>Demo mode"]
+    n30["Results panel<br/>Names and confidence"]
+    n00 --> n10
+    n10 --> n20
+    n10 --> n21
+    n20 --> n30
+    n21 --> n30
 ```
-* **Capture Layer**: React-based canvas capturing frames at controlled intervals.
-* **Pipeline Service**: Non-blocking client service sending frame payloads.
-* **Telemetry Interface**: Dashboard displaying classification results and latency details.
 
-# Tech Stack & Engineering Rationale
-* **React + TypeScript** -> Type-safe component design and responsive UI states.
-* **HTML5 MediaStreams & Canvas** -> Low-level, browser-native camera capturing without external dependencies.
-* **Groq SDK** -> Fast API wrappers for cloud visual inference models.
+| Part | Where | What it does |
+|---|---|---|
+| App | `project/src/App.tsx` | Main screen |
+| Camera | `project/src/hooks/useCamera.ts` | Start, stop, capture |
+| Vision service | `project/src/services/visionService.ts` | Live or local analysis |
+| Results | `project/src/components/ResultsPanel.tsx` | Result list |
+| Cloud function | `project/supabase/functions/analyze-image/index.ts` | Calls the vision model |
 
-# Engineering Challenges Solved
-* **UI Thread Lag and Frame Drops**: Sending continuous camera feeds to cloud APIs can freeze browser render threads. The capture pipeline solves this by decoupling webcam loops from API dispatches, sampling frames at a structured throttle rate (e.g. 1 frame/sec) and drawing frames onto a virtual canvas, maintaining a smooth 60 FPS client UI.
+## Design decisions
 
-# Future Expansion
-* **Local WebAssembly Object Detection**: Embed local YOLO models via ONNX Runtime Web to detect bounding boxes before calling cloud APIs.
-* **WebSocket Streaming**: Upgrade API communication to WebSockets to stream video frames continuously to backend processors.
-* **Custom Model Routing**: Add dynamic model selectors allowing users to switch between local WebAssembly inference and cloud APIs.
+- The model key stays on the server
+- Demo mode never pretends to recognise objects
 
-# Developer Notes
-This project was created to prototype low-latency browser vision systems. The architecture was iterated to optimize memory usage during continuous canvas frame rendering. It proves that client devices can run advanced computer vision capture without native desktop apps.
+## Run it
+
+```
+cd project; npm install; npm run dev
+```
+
+## Built with
+
+React, TypeScript, Vite, Tailwind CSS, Supabase Functions, Groq Vision
+
+## Known limits
+
+- Object recognition was not tested, because it needs keys
+- The model name in the cloud function may be outdated
