@@ -5,7 +5,7 @@ Takes a camera picture and lists what a vision model sees in it.
 <!-- demo:start -->
 [![Watch the demo of Object Recognition Camera](https://sreechakra180.github.io/project-videos/cv-integrated-bot/thumb.jpg)](https://sreechakra180.github.io/project-videos/cv-integrated-bot/)
 
-**[Watch the video](https://sreechakra180.github.io/project-videos/cv-integrated-bot/)** (3:02, AI voice) · **[MP4 file](https://sreechakra180.github.io/project-videos/cv-integrated-bot/video.mp4)** · [Architecture](./ARCHITECTURE.md) · [Narration script](./DEMO_SCRIPT.md)
+**[Watch the video](https://sreechakra180.github.io/project-videos/cv-integrated-bot/)** (3:02, AI voice) · [Google Drive](https://drive.google.com/file/d/1FNRnKEskb3yhoZ6vzNCg6-6N6RYO1LCV/view) · **[MP4 file](https://sreechakra180.github.io/project-videos/cv-integrated-bot/video.mp4)** · [Architecture](./ARCHITECTURE.md) · [Narration script](./DEMO_SCRIPT.md)
 
 **Status:** Demo mode - live tested without keys
 <!-- demo:end -->
